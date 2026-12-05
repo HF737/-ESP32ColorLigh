@@ -1,0 +1,68 @@
+光屿彩灯 — iPhone BLE + ESP32 + WS2812B
+版本：1.0 源码工程
+
+本包包含原生 iOS App、可烧录的 Arduino 源码、协议说明和测试源码。
+它不是已经签名的 IPA 安装包。
+只有 Windows：先看 docs/只有Windows怎么安装.txt，使用 GitHub 云端 Mac 编译，
+再在 Windows 用 Sideloadly 签名安装。本包已经带有手动触发的云端编译配置。
+有 Mac：可以使用 Xcode 直接编译、签名并安装到 iPhone。
+当前交付环境是 Windows，未运行 Xcode 编译、ESP32 完整编译或真实蓝牙/灯带联调。
+
+功能
+  • 中文原生 SwiftUI 界面，适配 iPhone，最低 iOS 17。
+  • BLE 搜索、连接、断开，连接和发送超时处理。
+  • 自定义 RGB 颜色、8 个预设颜色、0–100% 亮度、开关。
+  • 常亮、呼吸、彩虹三种模式，动态模式速度可调。
+  • 连接后读取设备状态，控制后接收设备确认；滑块发送合并。
+  • ESP32 断线后重新广播；断线保持灯效，重新上电默认关灯。
+  • 无云服务、无账号、无第三方 iOS 依赖。本版用于前台控制。
+
+文件位置
+  ios/ColorLight.xcodeproj        在 Mac 上双击打开的工程
+  ios/ColorLight/                 iPhone App 源码
+  ios/ColorLightTests/            Xcode 协议单元测试
+  firmware/ESP32ColorLight/       Arduino 固件，打开同名 .ino 文件
+  firmware/tests/                可在电脑上独立编译的 C++ 协议测试
+  docs/接线与安装.txt             先看此文件完成接线与安装
+  docs/蓝牙协议.txt               App 与 ESP32 的通信格式
+  docs/验证说明.txt               本次完成的检查与待做的真机验收
+  tools/validate-package.cjs      Node.js 工程结构检查
+  .github/workflows/build-ios.yml 云端编译入口，生成未签名 iPhone IPA
+  tools/build-unsigned-ipa.cjs     在 macOS 上测试纯 C++ 协议并编译打包
+  docs/只有Windows怎么安装.txt    从注册 GitHub 到 Windows 签名安装的操作步骤
+
+最快上手
+  1. 按 docs/接线与安装.txt 给 WS2812B 正确供电、共地并连接 DIN。
+  2. 在 Arduino IDE 安装 Espressif 的 esp32 开发板包 3.3.0，
+     以及 Adafruit NeoPixel 库 1.15.1。
+     固定版本是为了避免 BLE API 变化；无需安装旧版独立 ESP32 BLE Arduino 库。
+  3. 打开 firmware/ESP32ColorLight/ESP32ColorLight.ino。
+     默认 ESP32 Dev Module / GPIO18 / 30 颗 RGB 灯珠。
+     在 Config.h 修改引脚和灯珠数后，选择正确开发板与串口，上传。
+  4. 把 ios 文件夹复制到 Mac，使用 Xcode 15 或更新版本打开工程。
+  5. 在 ColorLight target 的 Signing & Capabilities 中选择你的 Team，
+     将 Bundle Identifier 改为你自己的唯一值（例如 com.yourname.ColorLight）。
+     连接 iPhone，在设备要求时开启开发者模式并完成开发者信任，点击 Run。
+     Apple 个人账号的签名限制和有效期以 Xcode 当前提示为准。
+  6. 允许蓝牙权限，点击“连接”，选择 ESP32-ColorLight。
+     读取状态后，点击光球开灯，再调节颜色、亮度和效果。
+
+说明
+  • 使用 BLE GATT，不使用经典蓝牙串口 BluetoothSerial。
+  • 在 App 内直接连接，不需要先在系统蓝牙列表配对。
+  • 固件默认针对 ESP32-WROOM-32 开发板；ESP32-S2 不支持 BLE。
+    ESP32-C3/S3 等请按具体开发板重新选择板型与可用引脚，再验证。
+  • 彩虹模式自行生成颜色；颜色选择保留给常亮和呼吸模式。
+  • 亮度 0% 即使开关打开也不会发光。关闭开关保留当前设置。
+  • WS2812B RGBW、普通四脚 RGB 灯、12V 模拟灯带需要不同的驱动与接线。
+  • 本版本未启用 BLE 身份验证，适合个人原型使用；正式产品需补充访问控制。
+
+官方资料（用于接口与接线核对）
+  Apple Core Bluetooth 与蓝牙隐私说明：
+  https://developer.apple.com/documentation/corebluetooth
+  https://developer.apple.com/documentation/bundleresources/information-property-list/nsbluetoothalwaysusagedescription
+  Espressif 3.3.0 BLE 示例：
+  https://github.com/espressif/arduino-esp32/blob/3.3.0/libraries/BLE/examples/Server/Server.ino
+  Adafruit NeoPixel 官方接线与供电：
+  https://learn.adafruit.com/adafruit-neopixel-uberguide/basic-connections
+  https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels
